@@ -1,0 +1,21 @@
+name: suite bench
+# Three real suites (Flask's pytest, Express's npm test, Cobra's go test) timed on GitHub's own runner, beside the same
+# steps on a Cloudflare container with SuperCI's full image (run from a computer).
+on: [push, workflow_dispatch]
+jobs:
+  github:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Machine
+        run: |
+          echo "$(nproc) CPUs, $(free -g | awk '/Mem/{print $2}') GB"; lsb_release -ds; df -h / | tail -1
+      - name: Flask (pytest)
+        run: |
+          s=$(date +%s.%N); git clone -q --depth 1 https://github.com/pallets/flask && cd flask && python3 -m venv .v && . .v/bin/activate && pip -q install -e . pytest && pytest -q -p no:cacheprovider | tail -2; echo "flask: $(echo "$(date +%s.%N) - $s" | bc) s"
+      - name: Express (npm test)
+        run: |
+          s=$(date +%s.%N); git clone -q --depth 1 https://github.com/expressjs/express && cd express && npm install --silent --no-audit --no-fund && npm test --silent 2>&1 | grep -E "passing|failing" ; echo "express: $(echo "$(date +%s.%N) - $s" | bc) s"
+      - name: Cobra (go test)
+        run: |
+          s=$(date +%s.%N); git clone -q --depth 1 https://github.com/spf13/cobra && cd cobra && go test ./... 2>&1 | tail -3; echo "cobra: $(echo "$(date +%s.%N) - $s" | bc) s"
