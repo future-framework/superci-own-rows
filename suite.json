@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "workloads": [
+    "vue",
+    "ripgrep"
+  ],
+  "providers": [
+    "github",
+    "blacksmith",
+    "blacksmith-2",
+    "groundbox",
+    "avrea",
+    "celesto",
+    "groundbox-2",
+    "celesto-memory"
+  ],
+  "cache_states": [
+    "cold",
+    "warm"
+  ],
+  "own_rows": [
+    "superci-aws",
+    "superci-cloudflare",
+    "superci-modal"
+  ]
+}

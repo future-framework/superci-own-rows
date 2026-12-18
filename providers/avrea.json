@@ -1,0 +1,9 @@
+{
+  "provider": "avrea",
+  "name": "Avrea",
+  "label": "avrea-ubuntu-24.04-4-vcpu",
+  "os": "ubuntu-24.04",
+  "arch": "x86_64",
+  "cores": 4,
+  "ram_gib": 16
+}

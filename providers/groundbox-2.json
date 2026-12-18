@@ -1,0 +1,9 @@
+{
+  "provider": "groundbox",
+  "name": "Groundbox",
+  "label": "groundbox-2vcpu-ubuntu-2404",
+  "os": "ubuntu-24.04",
+  "arch": "x86_64",
+  "cores": 2,
+  "ram_gib": 8
+}
