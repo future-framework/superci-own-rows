@@ -1,39 +1,11 @@
 name: probe
 on: workflow_dispatch
 jobs:
-  sources:
-    strategy: { matrix: { k: [0, 1, 2, 3] } }
+  full:
     runs-on: superci/cpu=4/provider=cloudflare/image=ubuntu24
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
-      - name: Image pieces from R2 and ghcr.io, cold then again, four jobs at once
-        shell: python3 {0}
-        run: |
-          import json, time, urllib.request, concurrent.futures as cf
-          k = ${{ matrix.k }}
-          UA = {"User-Agent": "curl/8.5.0"}
-          def get(url, headers={}):
-              r = urllib.request.urlopen(urllib.request.Request(url, headers={**UA, **headers}), timeout=60)
-              return r, r.read()
-          def par(items, f):
-              t = time.time()
-              with cf.ThreadPoolExecutor(24) as ex: sizes = list(ex.map(f, items))
-              dt = time.time() - t
-              return f"{dt:.2f}s, {sum(sizes) / 2**20 / dt:.0f} MB/s"
-          def one(f, x):
-              t = time.time(); f(x); return f"{time.time() - t:.2f}s"
-          B = "https://images.superci.dev/ubuntu-24.04-full/de14111c9565405e3d9581170f3c63ba"
-          sums = json.loads(get(B + "/index.json")[1])["sha256"]
-          r2 = lambda i: len(get(f"{B}/p/{i:06d}")[1])
-          t = time.time(); tok = json.loads(get("https://ghcr.io/token?scope=repository:supercorp-ai/superci-image:pull")[1])["token"]; tk = time.time() - t
-          A = {"Authorization": f"Bearer {tok}"}
-          gh = lambda i: len(get(f"https://ghcr.io/v2/supercorp-ai/superci-image/blobs/sha256:{sums[i]}", A)[1])
-          mine = range(1200 + 200 * k, 1400 + 200 * k)
-          other = range(2200 + 200 * k, 2400 + 200 * k)
-          print(f"job {k} | ghcr token {tk:.2f}s")
-          print(f"job {k} | ghcr  one cold {one(gh, 3000 + k)}, again {one(gh, 3000 + k)}")
-          print(f"job {k} | R2    one      {one(r2, 3100 + k)}, again {one(r2, 3100 + k)}")
-          print(f"job {k} | ghcr  200 cold: {par(mine, gh)}")
-          print(f"job {k} | ghcr  200 again: {par(mine, gh)}")
-          print(f"job {k} | R2    200: {par(other, r2)}")
-          print(f"job {k} | R2    200 again: {par(other, r2)}")
+      - run: |
+          echo "ImageOS=$ImageOS"
+          for t in gcc node python3 dotnet java go az; do s=$(date +%s.%N); v=$($t --version 2>&1 | head -1); echo "$t $(echo "$(date +%s.%N) - $s" | bc)s: $v"; done
+          cat /tmp/image-reader.log 2>/dev/null | head -5; sudo cat /mnt/image/cache/stats.json 2>/dev/null; echo
